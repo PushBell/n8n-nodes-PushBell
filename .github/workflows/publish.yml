@@ -1,0 +1,44 @@
+# Publishes the package to npm when `npm run release` pushes a new version tag.
+# n8n requires community nodes to be published by GitHub Actions with provenance.
+#
+# Authentication uses npm trusted publishing, so no npm token is stored here.
+# One-time setup on npmjs.com, package settings, Trusted Publisher:
+#   Organization or user: PushBell
+#   Repository:           n8n-nodes-PushBell
+#   Workflow filename:    publish.yml
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing and provenance
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Use Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org/
+
+      - name: Install dependencies
+        run: 'npm ci --ignore-scripts'
+
+      # in GitHub Actions this runs lint and build, then npm publish
+      - name: Publish
+        run: 'npm run release'
