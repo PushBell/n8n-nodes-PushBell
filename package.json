@@ -13,7 +13,7 @@
     },
     "repository": {
         "type": "git",
-        "url": ""
+        "url": "git+https://github.com/PushBell/n8n-nodes-PushBell.git"
     },
     "scripts": {
         "build": "n8n-node build",
